@@ -1,4 +1,4 @@
-# Image produksi (Hugging Face Spaces / Render / hosting Docker lain).
+# Image produksi (Back4app Containers / Render / hosting Docker lain).
 # Hugging Face menjalankan container sebagai user non-root (UID 1000) di port 7860,
 # jadi Apache dikonfigurasi agar bisa berjalan tanpa root.
 FROM php:8.4-apache
@@ -15,7 +15,11 @@ ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 RUN sed -ri 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
     && sed -ri 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf \
     && printf '<Directory /var/www/html/public>\n    AllowOverride All\n</Directory>\nServerName localhost\n' > /etc/apache2/conf-available/laravel.conf \
-    && a2enconf laravel
+    && a2enconf laravel \
+    && printf '<IfModule mpm_prefork_module>\n    StartServers 2\n    MinSpareServers 1\n    MaxSpareServers 3\n    MaxRequestWorkers 6\n    MaxConnectionsPerChild 500\n</IfModule>\n' > /etc/apache2/mods-available/mpm_prefork.conf
+
+# Batasi memori PHP agar muat di container kecil (256 MB)
+RUN printf 'memory_limit=96M\nopcache.enable=1\nopcache.memory_consumption=32\nopcache.validate_timestamps=0\n' > /usr/local/etc/php/conf.d/lumyna.ini
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
