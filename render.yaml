@@ -1,0 +1,43 @@
+# Blueprint Render: New + > Blueprint > pilih repo ini.
+# Nilai bertanda sync: false diisi manual di dashboard Render.
+services:
+  - type: web
+    name: lumyna-website-skripsi
+    runtime: docker
+    plan: free
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: Lumyna Distribusi
+      - key: APP_KEY
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: APP_LOCALE
+        value: id
+      - key: APP_TIMEZONE
+        value: Asia/Jakarta
+      - key: QR_LIBRARY
+        value: simple
+      - key: DB_CONNECTION
+        value: mysql
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_DATABASE
+        value: defaultdb
+      - key: DB_USERNAME
+        value: avnadmin
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_CA_CERT
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: PENGURUS_PASSWORD
+        sync: false
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database

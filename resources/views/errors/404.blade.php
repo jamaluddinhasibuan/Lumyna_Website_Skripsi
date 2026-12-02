@@ -1,0 +1,1 @@
+@include('errors.layout', ['code' => 404, 'title' => 'Halaman tidak ditemukan', 'message' => 'Tautan tidak valid atau QR Code tidak dikenali. Pastikan Anda memindai QR Code dari label distribusi Lumyna.'])
