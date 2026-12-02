@@ -1,3 +1,14 @@
+---
+title: Lumyna Distribusi
+emoji: 🕌
+colorFrom: red
+colorTo: purple
+sdk: docker
+app_port: 7860
+pinned: false
+short_description: Pencatatan barang masuk & pelacakan distribusi QR Code
+---
+
 # Lumyna — Modul Pencatatan Barang Masuk & Pelacakan Distribusi
 
 Modul 1 Sistem Informasi Dana Kebajikan (Lumyna by Rekyndness):
@@ -41,6 +52,14 @@ Library QR aktif diatur di `.env`: `QR_LIBRARY=simple` atau `QR_LIBRARY=endroid`
 php artisan test
 ```
 File: `tests/Feature/SkenarioBlackBoxTest.php` (skenario 1–12 + uji stok).
+
+## Deploy (Hugging Face Spaces + TiDB Cloud)
+- Database: TiDB Cloud Starter (gratis, kompatibel MySQL, port 4000, TLS).
+- Aplikasi: Hugging Face Space tipe Docker (blok YAML di atas README ini).
+- Atur di *Space settings → Variables and secrets*:
+  variabel `APP_URL`, `DB_HOST`, `DB_USERNAME`, `DB_DATABASE`, `DB_PORT=4000`, `DB_SSL=true`,
+  `APP_LOCALE=id`, `SESSION_DRIVER=database`, `CACHE_STORE=database`;
+  secret `APP_KEY`, `DB_PASSWORD`, `ADMIN_PASSWORD`, `PENGURUS_PASSWORD`.
 
 ## Catatan
 - Uji pindai dari HP: jalankan `php artisan serve --host=0.0.0.0` dan ubah `APP_URL`

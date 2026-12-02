@@ -12,9 +12,13 @@ elif [ "$DB_SSL" = "true" ]; then
     export MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt
 fi
 
-# Apache mendengarkan port yang diberikan hosting
-sed -i "s/^Listen .*/Listen ${PORT:-10000}/" /etc/apache2/ports.conf
-sed -i "s/<VirtualHost \*:[0-9]*>/<VirtualHost *:${PORT:-10000}>/" /etc/apache2/sites-available/000-default.conf
+# Apache mendengarkan port yang diberikan hosting (default 7860 untuk Hugging Face).
+# Ditulis ulang tanpa "sed -i" karena container berjalan sebagai user non-root.
+PORT="${PORT:-7860}"
+printf 'Listen %s\n' "$PORT" > /etc/apache2/ports.conf
+VHOST=/etc/apache2/sites-available/000-default.conf
+ISI=$(sed "s/<VirtualHost \*:[0-9]*>/<VirtualHost *:${PORT}>/" "$VHOST")
+printf '%s\n' "$ISI" > "$VHOST"
 
 php artisan config:clear
 php docker/create-db.php
@@ -24,5 +28,4 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 
-chown -R www-data:www-data storage bootstrap/cache
 exec apache2-foreground

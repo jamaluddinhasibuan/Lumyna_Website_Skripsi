@@ -1,8 +1,10 @@
-# Image produksi untuk Render (atau hosting Docker lain).
+# Image produksi (Hugging Face Spaces / Render / hosting Docker lain).
+# Hugging Face menjalankan container sebagai user non-root (UID 1000) di port 7860,
+# jadi Apache dikonfigurasi agar bisa berjalan tanpa root.
 FROM php:8.4-apache
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        libpng-dev libjpeg62-turbo-dev libfreetype6-dev libzip-dev libicu-dev unzip git \
+        libpng-dev libjpeg62-turbo-dev libfreetype6-dev libzip-dev libicu-dev unzip git ca-certificates \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j"$(nproc)" pdo_mysql gd zip intl bcmath opcache \
     && a2enmod rewrite headers \
@@ -12,10 +14,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 RUN sed -ri 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf \
     && sed -ri 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf \
-    && printf '<Directory /var/www/html/public>\n    AllowOverride All\n</Directory>\n' > /etc/apache2/conf-available/laravel.conf \
+    && printf '<Directory /var/www/html/public>\n    AllowOverride All\n</Directory>\nServerName localhost\n' > /etc/apache2/conf-available/laravel.conf \
     && a2enconf laravel
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+# User non-root (UID 1000) sesuai ketentuan Hugging Face Spaces
+RUN useradd -m -u 1000 user
+ENV APACHE_RUN_USER=user \
+    APACHE_RUN_GROUP=user
 
 WORKDIR /var/www/html
 
@@ -26,13 +33,15 @@ RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-in
 COPY . .
 RUN composer dump-autoload --optimize --no-dev \
     && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
-    && chown -R www-data:www-data storage bootstrap/cache \
-    && chmod +x docker/start.sh
+    && chmod +x docker/start.sh \
+    && chown -R user:user /var/www/html /var/run/apache2 /var/lock/apache2 /var/log/apache2 \
+        /etc/apache2/ports.conf /etc/apache2/sites-available
 
 ENV APP_ENV=production \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr \
-    PORT=10000
+    PORT=7860
 
-EXPOSE 10000
+USER user
+EXPOSE 7860
 CMD ["docker/start.sh"]
