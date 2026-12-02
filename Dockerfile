@@ -38,6 +38,7 @@ COPY . .
 RUN composer dump-autoload --optimize --no-dev \
     && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
     && chmod +x docker/start.sh \
+    && mkdir -p /var/run/apache2 /var/lock/apache2 /var/log/apache2 \
     && chown -R user:user /var/www/html /var/run/apache2 /var/lock/apache2 /var/log/apache2 \
         /etc/apache2/ports.conf /etc/apache2/sites-available
 
