@@ -1,5 +1,6 @@
 # Blueprint Render: New + > Blueprint > pilih repo ini.
 # Nilai bertanda sync: false diisi manual di dashboard Render.
+# Database: TiDB Cloud Starter (gratis, kompatibel MySQL, port 4000, wajib TLS).
 services:
   - type: web
     name: lumyna-website-skripsi
@@ -21,17 +22,17 @@ services:
         value: simple
       - key: DB_CONNECTION
         value: mysql
+      - key: DB_SSL
+        value: "true"
       - key: DB_HOST
         sync: false
       - key: DB_PORT
-        sync: false
+        value: "4000"
       - key: DB_DATABASE
-        value: defaultdb
+        value: lumyna
       - key: DB_USERNAME
-        value: avnadmin
-      - key: DB_PASSWORD
         sync: false
-      - key: DB_CA_CERT
+      - key: DB_PASSWORD
         sync: false
       - key: ADMIN_PASSWORD
         sync: false
